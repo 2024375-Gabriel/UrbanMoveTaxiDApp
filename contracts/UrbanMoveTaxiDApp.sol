@@ -30,8 +30,29 @@ contract UrbanMoveTaxi {
     mapping(address => bool) public drivers;
     mapping(uint256 => Booking) public bookings;
 
+    // Events
+    event DriverRegistered(address driver);
+
     // Constructor
     constructor() {
         owner = msg.sender;
+    }
+
+    // Only the owner can execute certain functions
+    modifier onlyOwner() {
+        require(msg.sender == owner, "Only owner");
+        _;
+    }
+
+        // Register a new taxi driver
+    function registerDriver(address _driver) external onlyOwner {
+
+        require(_driver != address(0), "Invalid driver address");
+
+        require(!drivers[_driver], "Driver already registered");
+
+        drivers[_driver] = true;
+
+        emit DriverRegistered(_driver);
     }
 }
