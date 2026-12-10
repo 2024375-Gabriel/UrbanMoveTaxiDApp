@@ -50,6 +50,8 @@ contract UrbanMoveTaxi {
     uint256 amount
     );
 
+    event BookingCancelled(uint256 bookingId);
+
     // Constructor
     constructor() {
         owner = msg.sender;
@@ -180,6 +182,33 @@ contract UrbanMoveTaxi {
             booking.driver,
             booking.amount
         );
+    }
+
+        // Cancel a booking and refund the passenger
+    function cancelBooking(uint256 _bookingId)
+        external validBooking(_bookingId) {
+
+        Booking storage booking = bookings[_bookingId];
+
+        require(
+            msg.sender == booking.passenger,
+            "Only passenger"
+        );
+
+        require(
+            booking.status == Status.Pending,
+            "Booking cannot be cancelled"
+        );
+
+        booking.status = Status.Cancelled;
+
+        (bool success, ) = payable(
+            booking.passenger
+        ).call{value: booking.amount}("");
+
+        require(success, "Refund failed");
+
+        emit BookingCancelled(_bookingId);
     }
 
         // Display smart contract balance
