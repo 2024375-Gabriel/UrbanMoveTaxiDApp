@@ -40,6 +40,8 @@ contract UrbanMoveTaxi {
     uint256 amount
     );
 
+    event BookingAccepted(uint256 bookingId);
+
     // Constructor
     constructor() {
         owner = msg.sender;
@@ -48,6 +50,15 @@ contract UrbanMoveTaxi {
     // Only the owner can execute certain functions
     modifier onlyOwner() {
         require(msg.sender == owner, "Only owner");
+        _;
+    }
+
+        // Check if the booking exists
+    modifier validBooking(uint256 _bookingId) {
+        require(
+            bookings[_bookingId].passenger != address(0),
+            "Booking does not exist"
+        );
         _;
     }
 
@@ -88,6 +99,27 @@ contract UrbanMoveTaxi {
             _driver,
             msg.value
         );
+    }
+
+        // Driver accepts the booking
+    function acceptBooking(uint256 _bookingId)
+        external validBooking(_bookingId) {
+
+        Booking storage booking = bookings[_bookingId];
+
+        require(
+            msg.sender == booking.driver,
+            "Only assigned driver"
+        );
+
+        require(
+            booking.status == Status.Pending,
+            "Booking is not pending"
+        );
+
+        booking.status = Status.Accepted;
+
+        emit BookingAccepted(_bookingId);
     }
 
         // Display smart contract balance
