@@ -44,6 +44,12 @@ contract UrbanMoveTaxi {
 
     event JourneyCompleted(uint256 bookingId);
 
+    event PaymentReleased(
+    uint256 bookingId,
+    address driver,
+    uint256 amount
+    );
+
     // Constructor
     constructor() {
         owner = msg.sender;
@@ -143,6 +149,37 @@ contract UrbanMoveTaxi {
         booking.status = Status.Completed;
 
         emit JourneyCompleted(_bookingId);
+    }
+
+        // Passenger confirms and releases payment
+    function confirmJourney(uint256 _bookingId)
+        external validBooking(_bookingId) {
+
+        Booking storage booking = bookings[_bookingId];
+
+        require(
+            msg.sender == booking.passenger,
+            "Only passenger"
+        );
+
+        require(
+            booking.status == Status.Completed,
+            "Journey is not completed"
+        );
+
+        booking.status = Status.Paid;
+
+        (bool success, ) = booking.driver.call{
+            value: booking.amount
+        }("");
+
+        require(success, "Payment failed");
+
+        emit PaymentReleased(
+            _bookingId,
+            booking.driver,
+            booking.amount
+        );
     }
 
         // Display smart contract balance
