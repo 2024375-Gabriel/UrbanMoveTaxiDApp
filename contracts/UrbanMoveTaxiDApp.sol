@@ -42,6 +42,8 @@ contract UrbanMoveTaxi {
 
     event BookingAccepted(uint256 bookingId);
 
+    event JourneyCompleted(uint256 bookingId);
+
     // Constructor
     constructor() {
         owner = msg.sender;
@@ -120,6 +122,27 @@ contract UrbanMoveTaxi {
         booking.status = Status.Accepted;
 
         emit BookingAccepted(_bookingId);
+    }
+
+        // Driver completes the journey
+    function completeJourney(uint256 _bookingId)
+        external validBooking(_bookingId) {
+
+        Booking storage booking = bookings[_bookingId];
+
+        require(
+            msg.sender == booking.driver,
+            "Only assigned driver"
+        );
+
+        require(
+            booking.status == Status.Accepted,
+            "Booking has not been accepted"
+        );
+
+        booking.status = Status.Completed;
+
+        emit JourneyCompleted(_bookingId);
     }
 
         // Display smart contract balance
